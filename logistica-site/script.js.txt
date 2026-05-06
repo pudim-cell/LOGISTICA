@@ -1,0 +1,66 @@
+let caminhoes = JSON.parse(localStorage.getItem("caminhoes")) || [];
+
+function salvar() {
+  localStorage.setItem("caminhoes", JSON.stringify(caminhoes));
+}
+
+function adicionarCaminhao() {
+  const placa = document.getElementById("placa").value;
+  const motorista = document.getElementById("motorista").value;
+
+  if (!placa || !motorista) return alert("Preencha todos os campos");
+
+  caminhoes.push({
+    placa,
+    motorista,
+    status: "Carregando",
+    inicio: Date.now()
+  });
+
+  salvar();
+  render();
+}
+
+function mudarStatus(index) {
+  let c = caminhoes[index];
+
+  if (c.status === "Carregando") {
+    c.status = "Em Rota";
+  } else if (c.status === "Em Rota") {
+    c.status = "Entregue";
+  }
+
+  salvar();
+  render();
+}
+
+function calcularTempo(inicio) {
+  let segundos = Math.floor((Date.now() - inicio) / 1000);
+  let min = Math.floor(segundos / 60);
+  let seg = segundos % 60;
+  return `${min}m ${seg}s`;
+}
+
+function render() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  caminhoes.forEach((c, i) => {
+    lista.innerHTML += `
+      <tr>
+        <td>${c.placa}</td>
+        <td>${c.motorista}</td>
+        <td class="${c.status.toLowerCase()}">${c.status}</td>
+        <td>${calcularTempo(c.inicio)}</td>
+        <td>
+          <button onclick="mudarStatus(${i})">Avançar</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+// Atualiza tempo automaticamente
+setInterval(render, 1000);
+
+render();
